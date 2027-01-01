@@ -25,13 +25,13 @@ jobs:
 
       - name: Wrap dark snake inside obsidian studio card frame
         run: |
+          mkdir -p dist-out
+          cp dist/github-snake-light.svg dist-out/github-snake-light.svg
           python3 - << 'EOF'
           import re
 
-          path = "dist/github-snake-dark.svg"
-          raw = open(path, "r", encoding="utf-8").read()
+          raw = open("dist/github-snake-dark.svg", "r", encoding="utf-8").read()
 
-          # Extract viewBox from original snk SVG so we frame it accurately
           vb = re.search(r'viewBox="([^"]+)"', raw)
           if not vb:
               raise SystemExit("No viewBox found in snake SVG")
@@ -41,7 +41,6 @@ jobs:
           W = iw + pad_x * 2
           H = ih + top + bottom
 
-          # Strip outer <svg ...> and </svg> to nest cleanly
           inner = re.sub(r'^.*?<svg[^>]*>', '', raw, count=1, flags=re.S)
           inner = re.sub(r'</svg>\s*$', '', inner, count=1, flags=re.S)
 
@@ -84,7 +83,7 @@ jobs:
             </svg>
           </svg>'''
 
-          open(path, "w", encoding="utf-8").write(wrapped)
+          open("dist-out/github-snake-dark.svg", "w", encoding="utf-8").write(wrapped)
           print(f"Framed snake SVG ({W:.0f}x{H:.0f})")
           EOF
 
@@ -92,6 +91,6 @@ jobs:
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
-          build_dir: dist
+          build_dir: dist-out
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
