@@ -190,7 +190,7 @@
 
   <!-- Auto-generated daily by .github/workflows/metrics.yml (requires METRICS_TOKEN secret) -->
   <br /><br />
-  <img width="94%" src="https://raw.githubusercontent.com/DPanvish/DPanvish/main/metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
+  <img width="82%" src="https://raw.githubusercontent.com/DPanvish/DPanvish/main/metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
 </div>
 
 <br />
