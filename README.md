@@ -190,7 +190,7 @@
 
   <!-- Auto-generated daily by .github/workflows/metrics.yml (requires METRICS_TOKEN secret) -->
   <br /><br />
-  <img width="94%" src="./metrics.isocalendar.svg?v=2" alt="3D Isometric Contribution Calendar" />
+  <img width="94%" src="./metrics.isocalendar.svg?v=3" alt="3D Isometric Contribution Calendar" />
 </div>
 
 <br />
