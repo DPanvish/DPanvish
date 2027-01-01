@@ -200,16 +200,29 @@ def write_heatmap(weeks, total):
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0c0e"/><stop offset="100%" stop-color="#050506"/>
+      <stop offset="0%" stop-color="#0f1013"/><stop offset="55%" stop-color="#090a0c"/><stop offset="100%" stop-color="#050506"/>
     </linearGradient>
     <linearGradient id="spark" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>
       <stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/>
       <stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="hmSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="hmClip"><rect width="{W}" height="{H}" rx="8"/></clipPath>
   </defs>
-  <rect width="{W}" height="{H}" rx="8" fill="url(#bg)" stroke="#24262a" stroke-width="1"/>
-  <rect x="0" y="0" width="{W}" height="1.5" fill="url(#spark)"/>
+  <g clip-path="url(#hmClip)">
+    <rect width="{W}" height="{H}" fill="url(#bg)"/>
+    <rect x="-260" y="0" width="240" height="{H}" fill="url(#hmSweep)" transform="skewX(-22)">
+      <animate attributeName="x" from="-260" to="{W + 260}" dur="6.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="{W}" height="1.5" fill="url(#spark)"/>
+    <rect x="0" y="{H - 1.5:.1f}" width="{W}" height="1.5" fill="url(#spark)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>
   <text x="24" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="2.8" fill="#eaecef">CONTRIBUTION ACTIVITY</text>
   <text x="{W - 24}" y="28" text-anchor="end" font-family="Consolas, monospace" font-size="11.5" letter-spacing="1.5" fill="#e8c99b">{total:,} CONTRIBUTIONS</text>
   {"".join(months_svg)}{days_svg}{"".join(cells_svg)}
@@ -218,6 +231,58 @@ def write_heatmap(weeks, total):
 </svg>'''
     with open("heatmap.svg", "w", encoding="utf-8") as f:
         f.write(svg)
+
+
+def wrap_external_svg(url, out_path, dur="6.2s"):
+    """Fetch an external stats SVG and wrap it in our flowing obsidian light-sweep card."""
+    import re
+    import xml.etree.ElementTree as ET
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "github-actions-profile-updater"})
+        raw = urllib.request.urlopen(req, timeout=25).read().decode("utf-8")
+        vb = re.search(r'viewBox="([^"]+)"', raw)
+        if vb:
+            _, _, iw, ih = [float(v) for v in vb.group(1).split()]
+        else:
+            wm = re.search(r'width="([\d.]+)', raw)
+            hm = re.search(r'height="([\d.]+)', raw)
+            iw, ih = float(wm.group(1)), float(hm.group(1))
+        inner = re.sub(r'^.*?<svg[^>]*>', '', raw, count=1, flags=re.S)
+        inner = re.sub(r'</svg>\s*$', '', inner, count=1, flags=re.S)
+        cid = re.sub(r"\W+", "", out_path)
+        wrapped = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {iw:.0f} {ih:.0f}" width="{iw:.0f}" height="{ih:.0f}">'
+            f'<defs>'
+            f'<linearGradient id="sp_{cid}" x1="0%" y1="0%" x2="100%" y2="0%">'
+            f'<stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>'
+            f'<stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/>'
+            f'<stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>'
+            f'</linearGradient>'
+            f'<linearGradient id="sw_{cid}" x1="0%" y1="0%" x2="100%" y2="0%">'
+            f'<stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>'
+            f'<stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.08"/>'
+            f'<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>'
+            f'</linearGradient>'
+            f'<clipPath id="cl_{cid}"><rect width="{iw:.0f}" height="{ih:.0f}" rx="8"/></clipPath>'
+            f'</defs>'
+            f'<g clip-path="url(#cl_{cid})">'
+            f'<svg x="0" y="0" width="{iw:.0f}" height="{ih:.0f}" viewBox="0 0 {iw:.0f} {ih:.0f}">{inner}</svg>'
+            f'<rect x="-240" y="0" width="220" height="{ih:.0f}" fill="url(#sw_{cid})" transform="skewX(-22)">'
+            f'<animate attributeName="x" from="-240" to="{iw + 240:.0f}" dur="{dur}" repeatCount="indefinite"/>'
+            f'</rect>'
+            f'<rect x="0" y="0" width="{iw:.0f}" height="1.5" fill="url(#sp_{cid})"/>'
+            f'<rect x="0" y="{ih - 1.5:.1f}" width="{iw:.0f}" height="1.5" fill="url(#sp_{cid})"/>'
+            f'</g>'
+            f'<rect x="0.5" y="0.5" width="{iw - 1:.0f}" height="{ih - 1:.0f}" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>'
+            f'</svg>'
+        )
+        ET.fromstring(wrapped)
+        os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(wrapped)
+        print(f"Wrapped animated {out_path}")
+    except Exception as exc:
+        print(f"Warning: skipped wrapping {out_path} ({exc})")
 
 
 def write_github_stats(repos_total, total, active_days, days_count, longest, peak, since, top_langs):
@@ -498,6 +563,16 @@ def main():
     write_github_stats(repos_total, total, active_days, len(all_days), longest, peak, since, top_langs)
     write_cp_card(lc, cf, cc)
     write_receipt(total, active_days, len(all_days), longest, peak, repos_total, lc, top_lang)
+    wrap_external_svg(
+        f"https://streak-stats.demolab.com?user={USERNAME}&background=0c0d0f&border=24262a&stroke=24262a&ring=e8c99b&fire=f5dfb8&currStreakLabel=e8c99b&currStreakNum=eaecef&sideNums=eaecef&sideLabels=a1a6ad&dates=6b7078&hide_border=true",
+        "assets/streak.svg",
+        dur="5.8s",
+    )
+    wrap_external_svg(
+        f"https://github-readme-activity-graph.vercel.app/graph?username={USERNAME}&bg_color=0c0d0f&color=eaecef&line=c8ccd0&point=f5dfb8&area=true&area_color=e8c99b&hide_border=true",
+        "assets/activity-graph.svg",
+        dur="6.6s",
+    )
     update_hero_and_readme(total, lc, cf, cc)
     print(f"Updated all 6 targets on {TODAY}: total={total}, repos={repos_total}, lc={lc['total']}, cf={cf['rating']}, cc={cc['rating']}")
 
