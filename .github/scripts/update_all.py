@@ -109,6 +109,43 @@ def fetch_codeforces():
         return {"rating": 1026, "maxRating": 1031, "solved": 20}
 
 
+def fetch_codechef():
+    try:
+        url = "https://www.codechef.com/users/panvish"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+        import re
+        rating_m = re.search(r'class="rating-number"[^>]*>\s*(\d+)', html)
+        max_m = re.search(r"Highest Rating\s*(\d+)", html)
+        star_m = re.search(r'class="rating-star"[^>]*>(.*?)</span>', html, re.S)
+        stars_count = star_m.group(1).count("&#9733;") if star_m else 0
+        rating = int(rating_m.group(1)) if rating_m else 1553
+        max_rating = int(max_m.group(1)) if max_m else 1630
+        stars = f"{stars_count}★" if stars_count else "2★"
+        return {"rating": rating, "maxRating": max_rating, "stars": stars}
+    except Exception as exc:
+        print(f"Warning: CodeChef fetch skipped ({exc}); using fallback snapshot.")
+        return {"rating": 1553, "maxRating": 1630, "stars": "2★"}
+
+
+def update_hero_and_readme(total, lc, cf, cc):
+    import re
+    if os.path.exists("assets/hero.svg"):
+        hero = open("assets/hero.svg", "r", encoding="utf-8").read()
+        hero = re.sub(r"LC \d+ · TOP [\d.]+%", f"LC {lc['rating']} · TOP {lc['top']}%", hero)
+        hero = re.sub(r"[\d,]+ / YR COMMITS", f"{total:,} / YR COMMITS", hero)
+        open("assets/hero.svg", "w", encoding="utf-8").write(hero)
+
+    if os.path.exists("README.md"):
+        md = open("README.md", "r", encoding="utf-8").read()
+        md = re.sub(r"LeetCode_·_\d+-0c0d0f", f"LeetCode_·_{lc['rating']}-0c0d0f", md)
+        md = re.sub(r"CodeChef_·_\d+★_\d+-0c0d0f", f"CodeChef_·_{cc['stars']}_{cc['rating']}-0c0d0f", md)
+        md = re.sub(r"Codeforces_·_\d+-0c0d0f", f"Codeforces_·_{cf['rating']}-0c0d0f", md)
+        md = re.sub(r"LEETCODE\+\d+\+\(TOP\+[\d.]+%25\)", f"LEETCODE+{lc['rating']}+(TOP+{lc['top']}%25)", md)
+        md = re.sub(r"\+\+\d+\+PROBLEMS\+SOLVED", f"++{lc['total']}+PROBLEMS+SOLVED", md)
+        open("README.md", "w", encoding="utf-8").write(md)
+
+
 def write_heatmap(weeks, total):
     LEVEL_MAP = {
         "NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2,
@@ -269,7 +306,7 @@ def write_github_stats(repos_total, total, active_days, days_count, longest, pea
         f.write(svg)
 
 
-def write_cp_card(lc, cf):
+def write_cp_card(lc, cf, cc):
     tot = max(1, lc["total"])
     ew = min(220, max(24, round(230 * (lc["easy"] / tot) * 1.6)))
     mw = min(220, max(24, round(230 * (lc["medium"] / tot) * 1.4)))
@@ -347,8 +384,8 @@ def write_cp_card(lc, cf):
   <g transform="translate(730, 66)">
     <rect width="215" height="54" rx="5" fill="#0f1013" stroke="#24262a" stroke-width="1"/>
     <text x="14" y="21" font-family="Consolas, monospace" font-size="10" letter-spacing="1.4" fill="#6b7078">CODECHEF</text>
-    <text x="14" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#eaecef">1553</text>
-    <text x="201" y="41" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" fill="#e8c99b">2★ · MAX 1630</text>
+    <text x="14" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#eaecef">{cc["rating"]}</text>
+    <text x="201" y="41" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" fill="#e8c99b">{cc["stars"]} · MAX {cc["maxRating"]}</text>
   </g>
   <g transform="translate(502, 132)">
     <rect width="210" height="54" rx="5" fill="#0f1013" stroke="#24262a" stroke-width="1"/>
@@ -455,12 +492,14 @@ def main():
     top_lang = top_langs[0][0] if top_langs else "JavaScript"
     lc = fetch_leetcode()
     cf = fetch_codeforces()
+    cc = fetch_codechef()
 
     write_heatmap(weeks, total)
     write_github_stats(repos_total, total, active_days, len(all_days), longest, peak, since, top_langs)
-    write_cp_card(lc, cf)
+    write_cp_card(lc, cf, cc)
     write_receipt(total, active_days, len(all_days), longest, peak, repos_total, lc, top_lang)
-    print(f"Updated all 4 SVGs on {TODAY}: total={total}, repos={repos_total}, lc={lc['total']}, cf={cf['rating']}")
+    update_hero_and_readme(total, lc, cf, cc)
+    print(f"Updated all 6 targets on {TODAY}: total={total}, repos={repos_total}, lc={lc['total']}, cf={cf['rating']}, cc={cc['rating']}")
 
 
 if __name__ == "__main__":
