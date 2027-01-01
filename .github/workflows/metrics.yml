@@ -30,25 +30,14 @@ jobs:
           plugin_isocalendar_duration: full-year
           config_timezone: Asia/Kolkata
           config_display: large
-          extras_css: |
-            h2, .field, .field h2, h2.field, .field .title, .field .value, .field div, .field span, .field text {
-              color: #eaecef !important;
-            }
-            .field .sub, .field small, .field .muted {
-              color: #a1a6ad !important;
-            }
-            svg.metrics-icon, .field > h2 > svg, .row svg {
-              fill: #e8c99b !important;
-              color: #e8c99b !important;
-            }
 
       - name: Pull commit pushed by metrics action before recoloring
         run: git pull --rebase origin main
 
-      - name: Recolor isometric calendar completely to PD logo palette
+      - name: Recolor, brighten text, add sheen animation & validate XML
         run: |
           python3 - << 'EOF'
-          import colorsys, re
+          import colorsys, re, xml.etree.ElementTree as ET
 
           path = "metrics.isocalendar.svg"
           s = open(path, "r", encoding="utf-8").read()
@@ -61,10 +50,8 @@ jobs:
                   return h
               r, g, b = int(hv[0:2], 16) / 255, int(hv[2:4], 16) / 255, int(hv[4:6], 16) / 255
               hue, sat, val = colorsys.rgb_to_hsv(r, g, b)
-              # White / very light neutral tiles (empty calendar squares)
               if sat < 0.12 and val > 0.80:
                   return "#181a1f"
-              # Green hues (GitHub contribution cubes + shaded isometric faces)
               if 0.22 <= hue <= 0.45 and sat > 0.15:
                   if val >= 0.80:
                       return "#464a52"
@@ -74,7 +61,6 @@ jobs:
                       return "#b9bec6"
                   else:
                       return "#f0d5a4"
-              # Default GitHub blue accents
               if 0.52 <= hue <= 0.65 and sat > 0.35:
                   return "#e8c99b"
               return h
@@ -83,12 +69,11 @@ jobs:
               r, g, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
               return hex_to_pd(f"#{r:02x}{g:02x}{b:02x}")
 
-          # Recolor both #hex and rgb(r,g,b) values
           s = re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: hex_to_pd(m.group(0)), s)
           s = re.sub(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", rgb_to_pd, s)
 
-          # Add clean obsidian card background, animated sheen sweep & champagne spark hairlines ONLY to the outer <svg>
-          anim_overlay = (
+          # Obsidian background + spark hairlines + continuous silver sheen sweep
+          overlay = (
               '<defs>'
               '<linearGradient id="isoSpark" x1="0%" y1="0%" x2="100%" y2="0%">'
               '<stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>'
@@ -97,7 +82,7 @@ jobs:
               '</linearGradient>'
               '<linearGradient id="isoSweep" x1="0%" y1="0%" x2="100%" y2="0%">'
               '<stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>'
-              '<stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.07"/>'
+              '<stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.08"/>'
               '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>'
               '</linearGradient>'
               '</defs>'
@@ -105,57 +90,33 @@ jobs:
               '<rect x="0" y="0" width="100%" height="1.5" fill="url(#isoSpark)"/>'
               '<rect x="0" y="99.5%" width="100%" height="1.5" fill="url(#isoSpark)"/>'
               '<rect x="-260" y="0" width="240" height="100%" fill="url(#isoSweep)" transform="skewX(-22)">'
-              '<animate attributeName="x" from="-260" to="1180" dur="6.8s" repeatCount="indefinite"/>'
+              '<animate attributeName="x" from="-260" to="1180" dur="6.2s" repeatCount="indefinite"/>'
               '</rect>'
           )
-          s = re.sub(r"(<svg[^>]*>)", r"\1" + anim_overlay, s, count=1)
+          s = re.sub(r"(<svg[^>]*>)", r"\1" + overlay, s, count=1)
 
-          # Gently pulse every champagne-gold peak tower (#f0d5a4) with staggered breathing
-          idx = [0]
-          def pulse_peak(m):
-              idx[0] += 1
-              delay = f"{(idx[0] * 0.27) % 3.6:.2f}s"
-              return (
-                  f'{m.group(1)}#f0d5a4{m.group(2)}'
-                  f'<animate attributeName="opacity" values="1;0.68;1" dur="3.2s" begin="{delay}" repeatCount="indefinite"/>'
-                  f'</path>'
-              )
-          s = re.sub(r'(<path[^>]*fill=")#f0d5a4("[^>]*?)/>', pulse_peak, s, flags=re.I)
-
-          # Brighten dark GitHub text & icon colors inside both SVG attributes AND embedded CSS
-          def brighten(m):
-              prop, sep = m.group(1), m.group(2)
-              return f"{prop}:{ '#d2d6dc' }" if sep == ":" else f'{prop}="#d2d6dc"'
-          s = re.sub(
-              r"(color|fill)\s*([:=])\s*\"?#(?:000000|000|111|222|333|444|555|666|24292e|24292f|586069|6a737d|57606a|444d56|777777)\"?\b",
-              brighten,
-              s,
-              flags=re.I,
-          )
-          # Inject final high-specificity CSS override RIGHT BEFORE </style> so all text is crisp brushed silver & larger
+          # XML-safe CSS override wrapped in CDATA so selectors never break SVG parsing
           override_css = (
-              "\n* { color: #d6dae0 !important; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif !important; }\n"
-              "h2, .field h2, .field > h2 { color: #eaecef !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: 1.5px !important; text-transform: uppercase !important; }\n"
-              ".field .row, .field section div, .field span { color: #c8ccd0 !important; font-size: 13.5px !important; line-height: 1.7 !important; }\n"
-              ".field svg { fill: #e8c99b !important; color: #e8c99b !important; }\n"
-              ".field { border-color: #24262a !important; }\n"
+              '<style type="text/css"><![CDATA[\n'
+              'section, div, span, h2, h3, p { color: #d6dae0 !important; font-family: "Segoe UI", Arial, sans-serif !important; }\n'
+              'h2, .field h2 { color: #eaecef !important; font-size: 16.5px !important; font-weight: 600 !important; letter-spacing: 1.4px !important; text-transform: uppercase !important; }\n'
+              '.field .row, .field span, .field div { color: #c8ccd0 !important; font-size: 13.5px !important; line-height: 1.7 !important; }\n'
+              '.field svg { fill: #e8c99b !important; color: #e8c99b !important; }\n'
+              '.field { border-color: #24262a !important; }\n'
+              ']]></style>'
           )
-          if "</style>" in s:
-              s = s.replace("</style>", override_css + "</style>", 1)
-          else:
-              s = re.sub(r"(<svg[^>]*>)", r"\1<style>" + override_css + "</style>", s, count=1)
+          s = s.replace("</svg>", override_css + "</svg>", 1)
 
-          # Keep outer border subtle obsidian gray (never harsh white)
-          s = re.sub(r'stroke="#(?:eaecef|d2d6dc|ffffff|fff)"', 'stroke="#24262a"', s, flags=re.I)
-
+          # Guarantee XML is 100% valid before writing/committing
+          ET.fromstring(s)
           open(path, "w", encoding="utf-8").write(s)
-          print("Recolored metrics.isocalendar.svg cleanly.")
+          print("Validated & wrote metrics.isocalendar.svg cleanly!")
           EOF
 
-      - name: Commit recolored isometric calendar
+      - name: Commit recolored & animated isometric calendar
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add metrics.isocalendar.svg
-          git diff --cached --quiet || git commit -m "chore: update recolored isometric calendar"
+          git diff --cached --quiet || git commit -m "chore: update animated PD-palette isometric calendar"
           git push
