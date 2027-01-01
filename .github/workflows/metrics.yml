@@ -49,6 +49,9 @@ jobs:
               --color-calendar-graph-day-L4-bg: #f0d5a4 !important;
             }
 
+      - name: Pull commit pushed by metrics action before recoloring
+        run: git pull --rebase origin main
+
       - name: Recolor any remaining default green hexes to PD palette
         run: |
           python3 - << 'EOF'
