@@ -31,11 +31,15 @@ jobs:
           config_timezone: Asia/Kolkata
           config_display: large
           extras_css: |
-            .field, .field h2, h2.field {
+            h2, .field, .field h2, h2.field, .field .title, .field .value, .field div, .field span, .field text {
               color: #eaecef !important;
             }
-            svg.metrics-icon {
+            .field .sub, .field small, .field .muted {
+              color: #a1a6ad !important;
+            }
+            svg.metrics-icon, .field > h2 > svg, .row svg {
               fill: #e8c99b !important;
+              color: #e8c99b !important;
             }
 
       - name: Pull commit pushed by metrics action before recoloring
@@ -85,12 +89,22 @@ jobs:
 
           # Add clean obsidian card background ONLY to the very first outer <svg>
           bg_rect = (
-              '<rect width="100%" height="100%" rx="8" fill="#090a0c" stroke="#24262a" stroke-width="1"/>'
+              '<rect width="100%" height="100%" rx="8" fill="#090a0c" stroke="#24262a" stroke-width="1.5"/>'
           )
           s = re.sub(r"(<svg[^>]*>)", r"\1" + bg_rect, s, count=1)
 
-          # Ensure header text stays bright brushed silver
-          s = re.sub(r"fill=\"#(?:24292e|586069|6a737d|57606a)\"", 'fill="#eaecef"', s, flags=re.I)
+          # Brighten dark GitHub text & icon colors inside both SVG attributes AND embedded CSS
+          def brighten(m):
+              prop, sep = m.group(1), m.group(2)
+              return f"{prop}:{ '#d2d6dc' }" if sep == ":" else f'{prop}="#d2d6dc"'
+          s = re.sub(
+              r"(color|fill)\s*([:=])\s*\"?#(?:000000|000|111|222|333|444|555|666|24292e|24292f|586069|6a737d|57606a|444d56|777777)\"?\b",
+              brighten,
+              s,
+              flags=re.I,
+          )
+          # Make sure icons & key highlights glow in champagne gold
+          s = re.sub(r"fill=\"#959da5\"", 'fill="#e8c99b"', s, flags=re.I)
 
           open(path, "w", encoding="utf-8").write(s)
           print("Recolored metrics.isocalendar.svg cleanly.")
