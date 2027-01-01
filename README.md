@@ -208,17 +208,6 @@
 <img width="100%" src="./assets/divider.svg" alt="" />
 
 <div align="center">
-  <h3>⏱️ Weekly Coding Time</h3>
-</div>
-
-<!--START_SECTION:waka-->
-<!--END_SECTION:waka-->
-
-<br />
-
-<img width="100%" src="./assets/divider.svg" alt="" />
-
-<div align="center">
   <br />
   <sub><i>"Build it clean from the first pixel to the last endpoint."</i></sub>
   <br /><br />
