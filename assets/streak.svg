@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495 195" width="495" height="195">
+  <defs>
+    <linearGradient id="stBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1013"/><stop offset="55%" stop-color="#090a0c"/><stop offset="100%" stop-color="#050506"/>
+    </linearGradient>
+    <linearGradient id="stSpark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/><stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/><stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.08"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="stClip"><rect width="495" height="195" rx="8"/></clipPath>
+  </defs>
+  <g clip-path="url(#stClip)">
+    <rect width="495" height="195" fill="url(#stBg)"/>
+    <rect x="-180" y="0" width="160" height="195" fill="url(#stSweep)" transform="skewX(-22)">
+      <animate attributeName="x" from="-180" to="680" dur="5.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="495" height="1.5" fill="url(#stSpark)"/>
+    <rect x="0" y="193.5" width="495" height="1.5" fill="url(#stSpark)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="494" height="194" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>
+
+  <!-- Column Dividers -->
+  <line x1="165" y1="28" x2="165" y2="168" stroke="#24262a" stroke-width="1"/>
+  <line x1="330" y1="28" x2="330" y2="168" stroke="#24262a" stroke-width="1"/>
+
+  <!-- Left: Total Contributions (12M) -->
+  <g transform="translate(82.5, 0)">
+    <text x="0" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#eaecef">1,544</text>
+    <text x="0" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#a1a6ad">Total Contributions</text>
+    <text x="0" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#6b7078">Last 12M · Since 2022</text>
+  </g>
+
+  <!-- Center: Current Streak with animated champagne ring -->
+  <g transform="translate(247.5, 0)">
+    <circle cx="0" cy="70" r="38" fill="none" stroke="#1b1d21" stroke-width="5"/>
+    <circle cx="0" cy="70" r="38" fill="none" stroke="#e8c99b" stroke-width="5" stroke-linecap="round" stroke-dasharray="198 41" transform="rotate(-90)"/>
+    <g transform="translate(0, 70)">
+      <circle cx="0" cy="-38" r="3.5" fill="#f5dfb8"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="5.2s" repeatCount="indefinite"/>
+    </g>
+    <text x="0" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#eaecef">1</text>
+    <text x="0" y="132" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e8c99b">Current Streak</text>
+    <text x="0" y="156" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#6b7078">Active · 2027-01-01</text>
+  </g>
+
+  <!-- Right: Longest Streak -->
+  <g transform="translate(412.5, 0)">
+    <text x="0" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#eaecef">21</text>
+    <text x="0" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#a1a6ad">Longest Streak</text>
+    <text x="0" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#6b7078">2026-05-22 – 2026-06-11</text>
+  </g>
+</svg>
