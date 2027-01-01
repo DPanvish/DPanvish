@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/metrics.yml"
 
 permissions:
   contents: write
@@ -12,6 +17,8 @@ jobs:
   github-metrics:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: lowlighter/metrics@latest
         with:
           token: ${{ secrets.METRICS_TOKEN }}
@@ -22,3 +29,49 @@ jobs:
           plugin_isocalendar: yes
           plugin_isocalendar_duration: half-year
           config_timezone: Asia/Kolkata
+          config_display: large
+          extras_css: |
+            svg {
+              background: linear-gradient(135deg, #0f1013 0%, #090a0c 55%, #050506 100%) !important;
+              border: 1px solid #24262a !important;
+              border-radius: 8px !important;
+              color: #a1a6ad !important;
+            }
+            h2, .field, .field svg {
+              color: #eaecef !important;
+              fill: #eaecef !important;
+            }
+            :root {
+              --color-calendar-graph-day-bg: #181a1f !important;
+              --color-calendar-graph-day-L1-bg: #35383e !important;
+              --color-calendar-graph-day-L2-bg: #6d727a !important;
+              --color-calendar-graph-day-L3-bg: #b9bec6 !important;
+              --color-calendar-graph-day-L4-bg: #f0d5a4 !important;
+            }
+
+      - name: Recolor any remaining default green hexes to PD palette
+        run: |
+          python3 - << 'EOF'
+          import re
+          path = "metrics.isocalendar.svg"
+          s = open(path, "r", encoding="utf-8").read()
+          repl = {
+              "#ebedf0": "#181a1f", "#161b22": "#181a1f",
+              "#9be9a8": "#35383e", "#0e4429": "#35383e",
+              "#40c463": "#6d727a", "#006d32": "#6d727a",
+              "#30a14e": "#b9bec6", "#26a641": "#b9bec6",
+              "#216e39": "#f0d5a4", "#39d353": "#f0d5a4",
+              "#58a6ff": "#e8c99b", "#0969da": "#e8c99b",
+          }
+          for old, new in repl.items():
+              s = re.sub(re.escape(old), new, s, flags=re.IGNORECASE)
+          open(path, "w", encoding="utf-8").write(s)
+          EOF
+
+      - name: Commit recolored isometric calendar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metrics.isocalendar.svg
+          git diff --cached --quiet || git commit -m "chore: update recolored isometric calendar"
+          git push
