@@ -32,6 +32,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add heatmap.svg assets/github-stats.svg assets/cp-card.svg assets/receipt.svg assets/hero.svg README.md
+          git add heatmap.svg assets/github-stats.svg assets/cp-card.svg assets/receipt.svg assets/hero.svg assets/streak.svg assets/activity-graph.svg README.md
           git diff --cached --quiet || git commit -m "chore: auto-update profile telemetry & badges"
           git push
