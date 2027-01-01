@@ -132,8 +132,21 @@ jobs:
               s,
               flags=re.I,
           )
-          # Make sure icons & key highlights glow in champagne gold
-          s = re.sub(r"fill=\"#959da5\"", 'fill="#e8c99b"', s, flags=re.I)
+          # Inject final high-specificity CSS override RIGHT BEFORE </style> so all text is crisp brushed silver & larger
+          override_css = (
+              "\n* { color: #d6dae0 !important; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif !important; }\n"
+              "h2, .field h2, .field > h2 { color: #eaecef !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: 1.5px !important; text-transform: uppercase !important; }\n"
+              ".field .row, .field section div, .field span { color: #c8ccd0 !important; font-size: 13.5px !important; line-height: 1.7 !important; }\n"
+              ".field svg { fill: #e8c99b !important; color: #e8c99b !important; }\n"
+              ".field { border-color: #24262a !important; }\n"
+          )
+          if "</style>" in s:
+              s = s.replace("</style>", override_css + "</style>", 1)
+          else:
+              s = re.sub(r"(<svg[^>]*>)", r"\1<style>" + override_css + "</style>", s, count=1)
+
+          # Keep outer border subtle obsidian gray (never harsh white)
+          s = re.sub(r'stroke="#(?:eaecef|d2d6dc|ffffff|fff)"', 'stroke="#24262a"', s, flags=re.I)
 
           open(path, "w", encoding="utf-8").write(s)
           print("Recolored metrics.isocalendar.svg cleanly.")
