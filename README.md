@@ -105,19 +105,45 @@
     <tr>
       <td align="center" width="150"><b>Frontend<br />Architecture</b></td>
       <td align="center">
-        <img src="https://skillicons.dev/icons?i=react,nextjs,angular,ts,js,tailwind,redux,threejs,bootstrap,html,css&perline=11&theme=dark" alt="Frontend Skills" />
+        <img src="https://img.shields.io/badge/React-0c0d0f?style=for-the-badge&logo=react&logoColor=e8c99b" alt="React" />
+        <img src="https://img.shields.io/badge/Next.js-0c0d0f?style=for-the-badge&logo=nextdotjs&logoColor=eaecef" alt="Next.js" />
+        <img src="https://img.shields.io/badge/Angular-0c0d0f?style=for-the-badge&logo=angular&logoColor=c8ccd0" alt="Angular" />
+        <img src="https://img.shields.io/badge/TypeScript-0c0d0f?style=for-the-badge&logo=typescript&logoColor=e8c99b" alt="TypeScript" />
+        <img src="https://img.shields.io/badge/JavaScript-0c0d0f?style=for-the-badge&logo=javascript&logoColor=f5dfb8" alt="JavaScript" />
+        <img src="https://img.shields.io/badge/Tailwind-0c0d0f?style=for-the-badge&logo=tailwindcss&logoColor=eaecef" alt="Tailwind CSS" />
+        <img src="https://img.shields.io/badge/Redux-0c0d0f?style=for-the-badge&logo=redux&logoColor=c8ccd0" alt="Redux" />
+        <img src="https://img.shields.io/badge/Three.js-0c0d0f?style=for-the-badge&logo=threedotjs&logoColor=eaecef" alt="Three.js" />
+        <img src="https://img.shields.io/badge/HTML5-0c0d0f?style=for-the-badge&logo=html5&logoColor=c8ccd0" alt="HTML5" />
+        <img src="https://img.shields.io/badge/CSS3-0c0d0f?style=for-the-badge&logo=css&logoColor=c8ccd0" alt="CSS3" />
       </td>
     </tr>
     <tr>
       <td align="center" width="150"><b>Backend &amp;<br />Databases</b></td>
       <td align="center">
-        <img src="https://skillicons.dev/icons?i=nodejs,express,spring,fastapi,mongodb,postgres,mysql,firebase,prisma,postman&perline=11&theme=dark" alt="Backend Skills" />
+        <img src="https://img.shields.io/badge/Node.js-0c0d0f?style=for-the-badge&logo=nodedotjs&logoColor=e8c99b" alt="Node.js" />
+        <img src="https://img.shields.io/badge/Express-0c0d0f?style=for-the-badge&logo=express&logoColor=eaecef" alt="Express" />
+        <img src="https://img.shields.io/badge/Spring_Boot-0c0d0f?style=for-the-badge&logo=springboot&logoColor=e8c99b" alt="Spring Boot" />
+        <img src="https://img.shields.io/badge/FastAPI-0c0d0f?style=for-the-badge&logo=fastapi&logoColor=c8ccd0" alt="FastAPI" />
+        <img src="https://img.shields.io/badge/MongoDB-0c0d0f?style=for-the-badge&logo=mongodb&logoColor=eaecef" alt="MongoDB" />
+        <img src="https://img.shields.io/badge/PostgreSQL-0c0d0f?style=for-the-badge&logo=postgresql&logoColor=e8c99b" alt="PostgreSQL" />
+        <img src="https://img.shields.io/badge/MySQL-0c0d0f?style=for-the-badge&logo=mysql&logoColor=c8ccd0" alt="MySQL" />
+        <img src="https://img.shields.io/badge/Firebase-0c0d0f?style=for-the-badge&logo=firebase&logoColor=f5dfb8" alt="Firebase" />
+        <img src="https://img.shields.io/badge/Prisma-0c0d0f?style=for-the-badge&logo=prisma&logoColor=eaecef" alt="Prisma" />
+        <img src="https://img.shields.io/badge/Postman-0c0d0f?style=for-the-badge&logo=postman&logoColor=c8ccd0" alt="Postman" />
       </td>
     </tr>
     <tr>
       <td align="center" width="150"><b>Core Engineering<br />&amp; Tooling</b></td>
       <td align="center">
-        <img src="https://skillicons.dev/icons?i=java,python,cpp,c,docker,git,github,vscode,webstorm&perline=11&theme=dark" alt="Core Skills" />
+        <img src="https://img.shields.io/badge/Java-0c0d0f?style=for-the-badge&logo=openjdk&logoColor=e8c99b" alt="Java" />
+        <img src="https://img.shields.io/badge/Python-0c0d0f?style=for-the-badge&logo=python&logoColor=eaecef" alt="Python" />
+        <img src="https://img.shields.io/badge/C++-0c0d0f?style=for-the-badge&logo=cplusplus&logoColor=c8ccd0" alt="C++" />
+        <img src="https://img.shields.io/badge/C-0c0d0f?style=for-the-badge&logo=c&logoColor=c8ccd0" alt="C" />
+        <img src="https://img.shields.io/badge/Docker-0c0d0f?style=for-the-badge&logo=docker&logoColor=e8c99b" alt="Docker" />
+        <img src="https://img.shields.io/badge/Git-0c0d0f?style=for-the-badge&logo=git&logoColor=eaecef" alt="Git" />
+        <img src="https://img.shields.io/badge/GitHub-0c0d0f?style=for-the-badge&logo=github&logoColor=eaecef" alt="GitHub" />
+        <img src="https://img.shields.io/badge/VS_Code-0c0d0f?style=for-the-badge&logo=visualstudiocode&logoColor=c8ccd0" alt="VS Code" />
+        <img src="https://img.shields.io/badge/WebStorm-0c0d0f?style=for-the-badge&logo=webstorm&logoColor=c8ccd0" alt="WebStorm" />
       </td>
     </tr>
   </table>
@@ -172,24 +198,21 @@
     <img width="94%" alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/DPanvish/DPanvish/output/github-snake-dark.svg" />
   </picture>
 
-  <!--
-    Optional 3D Isometric Calendar (uncomment after adding METRICS_TOKEN secret & running .github/workflows/metrics.yml):
-    <br /><br />
-    <img width="94%" src="./metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
-  -->
-
-  <!--
-    Optional WakaTime Weekly Coding Hours (replace YOUR_WAKATIME_USERNAME if you use WakaTime):
-    <br /><br />
-    <img width="94%" src="https://github-readme-stats-lemon-two-19.vercel.app/api/wakatime?username=YOUR_WAKATIME_USERNAME&bg_color=0c0d0f&title_color=eaecef&text_color=a1a6ad&border_color=24262a" alt="WakaTime Stats" />
-  -->
-
-  <!--
-    Optional Spotify Now Playing (replace YOUR_DEPLOY_URL after deploying novatorem/spotify-github-profile):
-    <br /><br />
-    <img src="https://YOUR_DEPLOY_URL/api/spotify" alt="Spotify Now Playing" />
-  -->
+  <!-- Auto-generated daily by .github/workflows/metrics.yml (requires METRICS_TOKEN secret) -->
+  <br /><br />
+  <img width="94%" src="./metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
 </div>
+
+<br />
+
+<img width="100%" src="./assets/divider.svg" alt="" />
+
+<div align="center">
+  <h3>⏱️ Weekly Coding Time</h3>
+</div>
+
+<!--START_SECTION:waka-->
+<!--END_SECTION:waka-->
 
 <br />
 
