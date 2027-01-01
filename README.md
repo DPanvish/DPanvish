@@ -188,16 +188,6 @@
 
   <img width="94%" src="./heatmap.svg" alt="GitHub Contribution Heatmap" />
 
-  <br /><br />
-
-  <!-- Auto-generated every 6h by .github/workflows/snake.yml (dual-theme light/dark) -->
-  <br /><br />
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DPanvish/DPanvish/output/github-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/DPanvish/DPanvish/output/github-snake-light.svg" />
-    <img width="94%" alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/DPanvish/DPanvish/output/github-snake-dark.svg" />
-  </picture>
-
   <!-- Auto-generated daily by .github/workflows/metrics.yml (requires METRICS_TOKEN secret) -->
   <br /><br />
   <img width="94%" src="./metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
