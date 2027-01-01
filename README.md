@@ -10,7 +10,7 @@
   <br /><br />
 
   <a href="https://github.com/DPanvish">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=400&size=14&duration=2600&pause=1000&color=E8C99B&center=true&vCenter=true&width=760&height=28&lines=BUILDING+emCA+%26+SECUREPASS+%40+eMUDHRA++%C2%B7++BENGALURU%2C+INDIA;FULL-STACK+DEVELOPER++%C2%B7++REACT+%C2%B7+NEXT.JS+%C2%B7+SPRING+BOOT;LEETCODE+1866+(TOP+5.94%25)++%C2%B7++691+PROBLEMS+SOLVED;WORKING+ON+A+STARTUP+IDEA+ON+THE+SIDE" alt="Tagline" />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=400&size=14&duration=2600&pause=1000&color=E8C99B&center=true&vCenter=true&width=760&height=28&lines=BUILDING+emCA+%26+SECUREPASS+%40+eMUDHRA++%C2%B7++BENGALURU%2C+INDIA;FULL-STACK+DEVELOPER++%C2%B7++REACT+%C2%B7+NEXT.JS+%C2%B7+SPRING+BOOT;LEETCODE+1866+(TOP+5.93%25)++%C2%B7++691+PROBLEMS+SOLVED;WORKING+ON+A+STARTUP+IDEA+ON+THE+SIDE" alt="Tagline" />
   </a>
 
   <br />
@@ -80,7 +80,7 @@
     <img src="https://img.shields.io/badge/LeetCode_·_1866-0c0d0f?style=for-the-badge&logo=leetcode&logoColor=e8c99b" alt="LeetCode" />
   </a>
   <a href="https://www.codechef.com/users/panvish" target="_blank">
-    <img src="https://img.shields.io/badge/CodeChef_·_1★_1553-0c0d0f?style=for-the-badge&logo=codechef&logoColor=e8c99b" alt="CodeChef" />
+    <img src="https://img.shields.io/badge/CodeChef_·_2★_1553-0c0d0f?style=for-the-badge&logo=codechef&logoColor=e8c99b" alt="CodeChef" />
   </a>
   <a href="https://codeforces.com/profile/Panvish" target="_blank">
     <img src="https://img.shields.io/badge/Codeforces_·_1026-0c0d0f?style=for-the-badge&logo=codeforces&logoColor=e8c99b" alt="Codeforces" />
@@ -190,7 +190,7 @@
 
   <!-- Auto-generated daily by .github/workflows/metrics.yml (requires METRICS_TOKEN secret) -->
   <br /><br />
-  <img width="94%" src="./metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
+  <img width="94%" src="./metrics.isocalendar.svg?v=2" alt="3D Isometric Contribution Calendar" />
 </div>
 
 <br />
