@@ -99,9 +99,9 @@ jobs:
           override_css = (
               '<style type="text/css"><![CDATA[\n'
               'section, div, span, h2, h3, p { color: #d6dae0 !important; font-family: "Segoe UI", Arial, sans-serif !important; }\n'
-              'h2, .field h2 { color: #eaecef !important; font-size: 16.5px !important; font-weight: 600 !important; letter-spacing: 1.4px !important; text-transform: uppercase !important; }\n'
-              '.field .row, .field span, .field div { color: #c8ccd0 !important; font-size: 13.5px !important; line-height: 1.7 !important; }\n'
-              '.field svg { fill: #e8c99b !important; color: #e8c99b !important; }\n'
+              'h2, .field h2 { color: #eaecef !important; font-size: 22px !important; font-weight: 600 !important; letter-spacing: 1.8px !important; text-transform: uppercase !important; }\n'
+              '.field .row, .field span, .field div { color: #c8ccd0 !important; font-size: 17px !important; line-height: 1.85 !important; }\n'
+              '.field svg { fill: #e8c99b !important; color: #e8c99b !important; width: 18px !important; height: 18px !important; }\n'
               '.field { border-color: #24262a !important; }\n'
               ']]></style>'
           )
