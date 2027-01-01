@@ -10,7 +10,7 @@
   <br /><br />
 
   <a href="https://github.com/DPanvish">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=400&size=14&duration=2600&pause=1000&color=E8C99B&center=true&vCenter=true&width=760&height=28&lines=BUILDING+emCA+%26+SECUREPASS+%40+eMUDHRA++%C2%B7++BENGALURU%2C+INDIA;FULL-STACK+DEVELOPER++%C2%B7++REACT+%C2%B7+NEXT.JS+%C2%B7+SPRING+BOOT;LEETCODE+1866+(TOP+5.94%25)++%C2%B7++691+PROBLEMS+SOLVED;WORKING+ON+A+STARTUP+IDEA+ON+THE+SIDE" alt="Tagline" />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=400&size=14&duration=2600&pause=1000&color=E8C99B&center=true&vCenter=true&width=760&height=28&lines=BUILDING+emCA+%26+SECUREPASS+%40+eMUDHRA++%C2%B7++BENGALURU%2C+INDIA;FULL-STACK+DEVELOPER++%C2%B7++REACT+%C2%B7+NEXT.JS+%C2%B7+SPRING+BOOT;LEETCODE+1866+(TOP+5.93%25)++%C2%B7++691+PROBLEMS+SOLVED;WORKING+ON+A+STARTUP+IDEA+ON+THE+SIDE" alt="Tagline" />
   </a>
 
   <br />
@@ -80,7 +80,7 @@
     <img src="https://img.shields.io/badge/LeetCode_·_1866-0c0d0f?style=for-the-badge&logo=leetcode&logoColor=e8c99b" alt="LeetCode" />
   </a>
   <a href="https://www.codechef.com/users/panvish" target="_blank">
-    <img src="https://img.shields.io/badge/CodeChef_·_1★_1553-0c0d0f?style=for-the-badge&logo=codechef&logoColor=e8c99b" alt="CodeChef" />
+    <img src="https://img.shields.io/badge/CodeChef_·_2★_1553-0c0d0f?style=for-the-badge&logo=codechef&logoColor=e8c99b" alt="CodeChef" />
   </a>
   <a href="https://codeforces.com/profile/Panvish" target="_blank">
     <img src="https://img.shields.io/badge/Codeforces_·_1026-0c0d0f?style=for-the-badge&logo=codeforces&logoColor=e8c99b" alt="Codeforces" />
@@ -177,9 +177,9 @@
         <img width="100%" src="./assets/receipt.svg" alt="Year in Code Telemetry Receipt" />
       </td>
       <td width="58%" align="center" valign="middle">
-        <img width="100%" src="https://streak-stats.demolab.com?user=dpanvish&background=0c0d0f&border=24262a&stroke=24262a&ring=e8c99b&fire=f5dfb8&currStreakLabel=e8c99b&currStreakNum=eaecef&sideNums=eaecef&sideLabels=a1a6ad&dates=6b7078&hide_border=false" alt="GitHub Streak" />
+        <img width="100%" src="./assets/streak.svg" alt="GitHub Streak" />
         <br /><br />
-        <img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=dpanvish&bg_color=0c0d0f&color=eaecef&line=c8ccd0&point=f5dfb8&area=true&area_color=e8c99b&hide_border=false&border_color=24262a" alt="Activity Graph" />
+        <img width="100%" src="./assets/activity-graph.svg" alt="Activity Graph" />
       </td>
     </tr>
   </table>
@@ -190,7 +190,7 @@
 
   <!-- Auto-generated daily by .github/workflows/metrics.yml (requires METRICS_TOKEN secret) -->
   <br /><br />
-  <img width="94%" src="./metrics.isocalendar.svg?v=5" alt="3D Isometric Contribution Calendar" />
+  <img width="94%" src="https://raw.githubusercontent.com/DPanvish/DPanvish/main/metrics.isocalendar.svg" alt="3D Isometric Contribution Calendar" />
 </div>
 
 <br />
