@@ -87,11 +87,40 @@ jobs:
           s = re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: hex_to_pd(m.group(0)), s)
           s = re.sub(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", rgb_to_pd, s)
 
-          # Add clean obsidian card background ONLY to the very first outer <svg>
-          bg_rect = (
+          # Add clean obsidian card background, animated sheen sweep & champagne spark hairlines ONLY to the outer <svg>
+          anim_overlay = (
+              '<defs>'
+              '<linearGradient id="isoSpark" x1="0%" y1="0%" x2="100%" y2="0%">'
+              '<stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>'
+              '<stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/>'
+              '<stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>'
+              '</linearGradient>'
+              '<linearGradient id="isoSweep" x1="0%" y1="0%" x2="100%" y2="0%">'
+              '<stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>'
+              '<stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.07"/>'
+              '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>'
+              '</linearGradient>'
+              '</defs>'
               '<rect width="100%" height="100%" rx="8" fill="#090a0c" stroke="#24262a" stroke-width="1.5"/>'
+              '<rect x="0" y="0" width="100%" height="1.5" fill="url(#isoSpark)"/>'
+              '<rect x="0" y="99.5%" width="100%" height="1.5" fill="url(#isoSpark)"/>'
+              '<rect x="-260" y="0" width="240" height="100%" fill="url(#isoSweep)" transform="skewX(-22)">'
+              '<animate attributeName="x" from="-260" to="1180" dur="6.8s" repeatCount="indefinite"/>'
+              '</rect>'
           )
-          s = re.sub(r"(<svg[^>]*>)", r"\1" + bg_rect, s, count=1)
+          s = re.sub(r"(<svg[^>]*>)", r"\1" + anim_overlay, s, count=1)
+
+          # Gently pulse every champagne-gold peak tower (#f0d5a4) with staggered breathing
+          idx = [0]
+          def pulse_peak(m):
+              idx[0] += 1
+              delay = f"{(idx[0] * 0.27) % 3.6:.2f}s"
+              return (
+                  f'{m.group(1)}#f0d5a4{m.group(2)}'
+                  f'<animate attributeName="opacity" values="1;0.68;1" dur="3.2s" begin="{delay}" repeatCount="indefinite"/>'
+                  f'</path>'
+              )
+          s = re.sub(r'(<path[^>]*fill=")#f0d5a4("[^>]*?)/>', pulse_peak, s, flags=re.I)
 
           # Brighten dark GitHub text & icon colors inside both SVG attributes AND embedded CSS
           def brighten(m):
