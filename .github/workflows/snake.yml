@@ -20,8 +20,73 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=#e8c99b&color_dots=#121316,#35383e,#6d727a,#b9bec6,#f0d5a4
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#e8c99b&color_dots=#181a1f,#35383e,#6d727a,#b9bec6,#f0d5a4
             dist/github-snake-light.svg?palette=github-light&color_snake=#1a1c20&color_dots=#eff1f3,#d0d4da,#9aa0a6,#5c6066,#c9a26b
+
+      - name: Wrap dark snake inside obsidian studio card frame
+        run: |
+          python3 - << 'EOF'
+          import re
+
+          path = "dist/github-snake-dark.svg"
+          raw = open(path, "r", encoding="utf-8").read()
+
+          # Extract viewBox from original snk SVG so we frame it accurately
+          vb = re.search(r'viewBox="([^"]+)"', raw)
+          if not vb:
+              raise SystemExit("No viewBox found in snake SVG")
+          x0, y0, iw, ih = [float(v) for v in vb.group(1).split()]
+
+          pad_x, top, bottom = 24, 50, 18
+          W = iw + pad_x * 2
+          H = ih + top + bottom
+
+          # Strip outer <svg ...> and </svg> to nest cleanly
+          inner = re.sub(r'^.*?<svg[^>]*>', '', raw, count=1, flags=re.S)
+          inner = re.sub(r'</svg>\s*$', '', inner, count=1, flags=re.S)
+
+          wrapped = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}">
+            <defs>
+              <linearGradient id="snkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0f1013"/>
+                <stop offset="55%" stop-color="#090a0c"/>
+                <stop offset="100%" stop-color="#050506"/>
+              </linearGradient>
+              <linearGradient id="snkSpark" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="snkSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="snkClip"><rect width="{W:.0f}" height="{H:.0f}" rx="8"/></clipPath>
+            </defs>
+            <g clip-path="url(#snkClip)">
+              <rect width="{W:.0f}" height="{H:.0f}" fill="url(#snkBg)"/>
+              <rect x="-240" y="0" width="220" height="{H:.0f}" fill="url(#snkSweep)" transform="skewX(-22)">
+                <animate attributeName="x" from="-240" to="{W + 240:.0f}" dur="6.5s" repeatCount="indefinite"/>
+              </rect>
+              <rect x="0" y="0" width="{W:.0f}" height="1.5" fill="url(#snkSpark)"/>
+              <rect x="0" y="{H - 1.5:.1f}" width="{W:.0f}" height="1.5" fill="url(#snkSpark)"/>
+            </g>
+            <rect x="0.5" y="0.5" width="{W - 1:.0f}" height="{H - 1:.0f}" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>
+            <text x="24" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="2.8" fill="#eaecef">CONTRIBUTION SNAKE</text>
+            <circle cx="{W - 24:.0f}" cy="25" r="3.5" fill="#e8c99b">
+              <animate attributeName="opacity" values="1;0.2;1" dur="1.9s" repeatCount="indefinite"/>
+            </circle>
+            <text x="{W - 36:.0f}" y="29" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" letter-spacing="1.5" fill="#6b7078">AUTO-UPDATED · 6H</text>
+            <line x1="24" y1="42" x2="{W - 24:.0f}" y2="42" stroke="#24262a" stroke-width="1"/>
+            <svg x="{pad_x}" y="{top}" width="{iw}" height="{ih}" viewBox="{vb.group(1)}">
+              {inner}
+            </svg>
+          </svg>'''
+
+          open(path, "w", encoding="utf-8").write(wrapped)
+          print(f"Framed snake SVG ({W:.0f}x{H:.0f})")
+          EOF
 
       - name: Push snake SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
