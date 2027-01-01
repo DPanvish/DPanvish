@@ -27,48 +27,73 @@ jobs:
           template: classic
           base: ""
           plugin_isocalendar: yes
-          plugin_isocalendar_duration: half-year
+          plugin_isocalendar_duration: full-year
           config_timezone: Asia/Kolkata
           config_display: large
           extras_css: |
-            svg {
-              background: linear-gradient(135deg, #0f1013 0%, #090a0c 55%, #050506 100%) !important;
-              border: 1px solid #24262a !important;
-              border-radius: 8px !important;
-              color: #a1a6ad !important;
-            }
-            h2, .field, .field svg {
+            .field, .field h2, h2.field {
               color: #eaecef !important;
-              fill: #eaecef !important;
             }
-            :root {
-              --color-calendar-graph-day-bg: #181a1f !important;
-              --color-calendar-graph-day-L1-bg: #35383e !important;
-              --color-calendar-graph-day-L2-bg: #6d727a !important;
-              --color-calendar-graph-day-L3-bg: #b9bec6 !important;
-              --color-calendar-graph-day-L4-bg: #f0d5a4 !important;
+            svg.metrics-icon {
+              fill: #e8c99b !important;
             }
 
       - name: Pull commit pushed by metrics action before recoloring
         run: git pull --rebase origin main
 
-      - name: Recolor any remaining default green hexes to PD palette
+      - name: Recolor isometric calendar completely to PD logo palette
         run: |
           python3 - << 'EOF'
-          import re
+          import colorsys, re
+
           path = "metrics.isocalendar.svg"
           s = open(path, "r", encoding="utf-8").read()
-          repl = {
-              "#ebedf0": "#181a1f", "#161b22": "#181a1f",
-              "#9be9a8": "#35383e", "#0e4429": "#35383e",
-              "#40c463": "#6d727a", "#006d32": "#6d727a",
-              "#30a14e": "#b9bec6", "#26a641": "#b9bec6",
-              "#216e39": "#f0d5a4", "#39d353": "#f0d5a4",
-              "#58a6ff": "#e8c99b", "#0969da": "#e8c99b",
-          }
-          for old, new in repl.items():
-              s = re.sub(re.escape(old), new, s, flags=re.IGNORECASE)
+
+          def hex_to_pd(h):
+              hv = h.lstrip("#")
+              if len(hv) == 3:
+                  hv = "".join(c * 2 for c in hv)
+              if len(hv) != 6:
+                  return h
+              r, g, b = int(hv[0:2], 16) / 255, int(hv[2:4], 16) / 255, int(hv[4:6], 16) / 255
+              hue, sat, val = colorsys.rgb_to_hsv(r, g, b)
+              # White / very light neutral tiles (empty calendar squares)
+              if sat < 0.12 and val > 0.80:
+                  return "#181a1f"
+              # Green hues (GitHub contribution cubes + shaded isometric faces)
+              if 0.22 <= hue <= 0.45 and sat > 0.15:
+                  if val >= 0.80:
+                      return "#464a52"
+                  elif val >= 0.65:
+                      return "#6d727a"
+                  elif val >= 0.48:
+                      return "#b9bec6"
+                  else:
+                      return "#f0d5a4"
+              # Default GitHub blue accents
+              if 0.52 <= hue <= 0.65 and sat > 0.35:
+                  return "#e8c99b"
+              return h
+
+          def rgb_to_pd(m):
+              r, g, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
+              return hex_to_pd(f"#{r:02x}{g:02x}{b:02x}")
+
+          # Recolor both #hex and rgb(r,g,b) values
+          s = re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: hex_to_pd(m.group(0)), s)
+          s = re.sub(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", rgb_to_pd, s)
+
+          # Add clean obsidian card background ONLY to the very first outer <svg>
+          bg_rect = (
+              '<rect width="100%" height="100%" rx="8" fill="#090a0c" stroke="#24262a" stroke-width="1"/>'
+          )
+          s = re.sub(r"(<svg[^>]*>)", r"\1" + bg_rect, s, count=1)
+
+          # Ensure header text stays bright brushed silver
+          s = re.sub(r"fill=\"#(?:24292e|586069|6a737d|57606a)\"", 'fill="#eaecef"', s, flags=re.I)
+
           open(path, "w", encoding="utf-8").write(s)
+          print("Recolored metrics.isocalendar.svg cleanly.")
           EOF
 
       - name: Commit recolored isometric calendar
