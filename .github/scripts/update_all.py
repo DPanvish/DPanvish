@@ -233,6 +233,67 @@ def write_heatmap(weeks, total):
         f.write(svg)
 
 
+def write_streak_card(total, current_streak, longest_streak, longest_range, since):
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495 195" width="495" height="195">
+  <defs>
+    <linearGradient id="stBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1013"/><stop offset="55%" stop-color="#090a0c"/><stop offset="100%" stop-color="#050506"/>
+    </linearGradient>
+    <linearGradient id="stSpark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/><stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/><stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.08"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="stClip"><rect width="495" height="195" rx="8"/></clipPath>
+  </defs>
+  <g clip-path="url(#stClip)">
+    <rect width="495" height="195" fill="url(#stBg)"/>
+    <rect x="-180" y="0" width="160" height="195" fill="url(#stSweep)" transform="skewX(-22)">
+      <animate attributeName="x" from="-180" to="680" dur="5.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="495" height="1.5" fill="url(#stSpark)"/>
+    <rect x="0" y="193.5" width="495" height="1.5" fill="url(#stSpark)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="494" height="194" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>
+
+  <!-- Column Dividers -->
+  <line x1="165" y1="28" x2="165" y2="168" stroke="#24262a" stroke-width="1"/>
+  <line x1="330" y1="28" x2="330" y2="168" stroke="#24262a" stroke-width="1"/>
+
+  <!-- Left: Total Contributions (12M) -->
+  <g transform="translate(82.5, 0)">
+    <text x="0" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#eaecef">{total:,}</text>
+    <text x="0" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#a1a6ad">Total Contributions</text>
+    <text x="0" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#6b7078">Last 12M · Since {since}</text>
+  </g>
+
+  <!-- Center: Current Streak with animated champagne ring -->
+  <g transform="translate(247.5, 0)">
+    <circle cx="0" cy="70" r="38" fill="none" stroke="#1b1d21" stroke-width="5"/>
+    <circle cx="0" cy="70" r="38" fill="none" stroke="#e8c99b" stroke-width="5" stroke-linecap="round" stroke-dasharray="198 41" transform="rotate(-90)"/>
+    <g transform="translate(0, 70)">
+      <circle cx="0" cy="-38" r="3.5" fill="#f5dfb8"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="5.2s" repeatCount="indefinite"/>
+    </g>
+    <text x="0" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#eaecef">{current_streak}</text>
+    <text x="0" y="132" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e8c99b">Current Streak</text>
+    <text x="0" y="156" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#6b7078">Active · {TODAY}</text>
+  </g>
+
+  <!-- Right: Longest Streak -->
+  <g transform="translate(412.5, 0)">
+    <text x="0" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#eaecef">{longest_streak}</text>
+    <text x="0" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#a1a6ad">Longest Streak</text>
+    <text x="0" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#6b7078">{longest_range}</text>
+  </g>
+</svg>'''
+    os.makedirs("assets", exist_ok=True)
+    with open("assets/streak.svg", "w", encoding="utf-8") as f:
+        f.write(svg)
+    print("Wrote native animated assets/streak.svg")
+
+
 def wrap_external_svg(url, out_path, dur="6.2s"):
     """Fetch an external stats SVG and wrap it in our flowing obsidian light-sweep card."""
     import re
@@ -541,12 +602,24 @@ def main():
     active_days = sum(1 for d in all_days if d["contributionCount"] > 0)
     peak = max((d["contributionCount"] for d in all_days), default=0)
     longest = cur = 0
+    l_start = l_end = c_start = None
     for d in all_days:
         if d["contributionCount"] > 0:
+            if cur == 0:
+                c_start = d["date"]
             cur += 1
-            longest = max(longest, cur)
+            if cur > longest:
+                longest = cur
+                l_start, l_end = c_start, d["date"]
         else:
             cur = 0
+    current_streak = 0
+    for d in reversed(all_days):
+        if d["contributionCount"] > 0:
+            current_streak += 1
+        elif current_streak > 0 or d["date"] < TODAY:
+            break
+    longest_range = f"{l_start} – {l_end}" if l_start and l_end else "Last 12M"
 
     langs = Counter(
         n["primaryLanguage"]["name"]
@@ -563,11 +636,7 @@ def main():
     write_github_stats(repos_total, total, active_days, len(all_days), longest, peak, since, top_langs)
     write_cp_card(lc, cf, cc)
     write_receipt(total, active_days, len(all_days), longest, peak, repos_total, lc, top_lang)
-    wrap_external_svg(
-        f"https://streak-stats.demolab.com?user={USERNAME}&background=0c0d0f&border=24262a&stroke=24262a&ring=e8c99b&fire=f5dfb8&currStreakLabel=e8c99b&currStreakNum=eaecef&sideNums=eaecef&sideLabels=a1a6ad&dates=6b7078&hide_border=true",
-        "assets/streak.svg",
-        dur="5.8s",
-    )
+    write_streak_card(total, current_streak, longest, longest_range, since)
     wrap_external_svg(
         f"https://github-readme-activity-graph.vercel.app/graph?username={USERNAME}&bg_color=0c0d0f&color=eaecef&line=c8ccd0&point=f5dfb8&area=true&area_color=e8c99b&hide_border=true",
         "assets/activity-graph.svg",
