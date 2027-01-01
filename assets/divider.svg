@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 34" width="1200" height="34">
+  <defs>
+    <linearGradient id="railSilver" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#3a3d44" stop-opacity="0.7"/>
+      <stop offset="46%" stop-color="#9aa0a6" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#e8c99b" stop-opacity="1"/>
+      <stop offset="54%" stop-color="#9aa0a6" stop-opacity="0.9"/>
+      <stop offset="78%" stop-color="#3a3d44" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="flareOut" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f5dfb8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f5dfb8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#f5dfb8" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5dfb8" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#e8c99b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle outer precision rails -->
+  <line x1="120" y1="13" x2="548" y2="13" stroke="#24262a" stroke-opacity="0.65" stroke-width="0.75"/>
+  <line x1="652" y1="13" x2="1080" y2="13" stroke="#24262a" stroke-opacity="0.65" stroke-width="0.75"/>
+  <line x1="120" y1="21" x2="548" y2="21" stroke="#24262a" stroke-opacity="0.65" stroke-width="0.75"/>
+  <line x1="652" y1="21" x2="1080" y2="21" stroke="#24262a" stroke-opacity="0.65" stroke-width="0.75"/>
+
+  <!-- Main tapered brushed-silver & champagne-gold rail -->
+  <line x1="0" y1="17" x2="1200" y2="17" stroke="url(#railSilver)" stroke-width="1.2"/>
+
+  <!-- Precision tick notches flanking the emblem -->
+  <g stroke="#6b7078" stroke-width="1" opacity="0.7">
+    <line x1="562" y1="12" x2="562" y2="22"/>
+    <line x1="570" y1="14" x2="570" y2="20"/>
+    <line x1="578" y1="11" x2="578" y2="23" stroke="#e8c99b"/>
+    <line x1="622" y1="11" x2="622" y2="23" stroke="#e8c99b"/>
+    <line x1="630" y1="14" x2="630" y2="20"/>
+    <line x1="638" y1="12" x2="638" y2="22"/>
+  </g>
+
+  <!-- Dual symmetric light flares traveling outward from center -->
+  <rect x="600" y="16" width="120" height="2" fill="url(#flareOut)">
+    <animate attributeName="x" from="600" to="1200" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0.9;0" dur="3.6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="480" y="16" width="120" height="2" fill="url(#flareOut)">
+    <animate attributeName="x" from="480" to="-120" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0.9;0" dur="3.6s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Ambient center glow halo -->
+  <circle cx="600" cy="17" r="18" fill="url(#coreGlow)">
+    <animate attributeName="r" values="14;22;14" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Machined nested diamond emblem -->
+  <polygon points="600,5 612,17 600,29 588,17" fill="#090a0c" stroke="#c8ccd0" stroke-width="1.2"/>
+  <polygon points="600,9.5 607.5,17 600,24.5 592.5,17" fill="#0c0d0f" stroke="#e8c99b" stroke-width="1"/>
+  <circle cx="600" cy="17" r="2.2" fill="#f5dfb8">
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+</svg>

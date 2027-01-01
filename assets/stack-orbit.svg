@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 973 360" width="973" height="360">
+  <defs>
+    <radialGradient id="orbitBg" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#14161b"/>
+      <stop offset="48%" stop-color="#090a0c"/>
+      <stop offset="100%" stop-color="#050506"/>
+    </radialGradient>
+    <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#e8c99b" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="coreRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5dfb8"/>
+      <stop offset="50%" stop-color="#e8c99b"/>
+      <stop offset="100%" stop-color="#9aa0a6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="973" height="360" rx="8" fill="url(#orbitBg)" stroke="#24262a" stroke-width="1"/>
+  <rect x="0" y="0" width="973" height="1.5" fill="url(#spark)"/>
+  <rect x="0" y="358.5" width="973" height="1.5" fill="url(#spark)"/>
+
+  <!-- Header -->
+  <text x="28" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="2.8" fill="#eaecef">TECH ORBIT</text>
+  <text x="945" y="30" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" letter-spacing="1.6" fill="#6b7078">CORE STACK IN MOTION</text>
+  <line x1="28" y1="42" x2="945" y2="42" stroke="#24262a" stroke-width="1"/>
+
+  <!-- Orbit Center -->
+  <g transform="translate(486.5, 200)">
+    <!-- Ambient core glow -->
+    <circle r="110" fill="url(#coreHalo)">
+      <animate attributeName="r" values="95;122;95" dur="4.2s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Concentric Orbital Rings -->
+    <circle r="68" fill="none" stroke="#2d3036" stroke-width="1" stroke-dasharray="4 6"/>
+    <circle r="108" fill="none" stroke="#3a3d44" stroke-width="1"/>
+    <circle r="144" fill="none" stroke="#24262a" stroke-width="1" stroke-dasharray="6 8"/>
+
+    <!-- Outer Orbit (4 items, CW 32s) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="32s" repeatCount="indefinite"/>
+      <!-- Top -->
+      <g transform="translate(0, -144)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="32s" repeatCount="indefinite"/>
+          <rect x="-38" y="-13" width="76" height="26" rx="13" fill="#0d0e11" stroke="#3a3d44" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#c8ccd0">DOCKER</text>
+        </g>
+      </g>
+      <!-- Right -->
+      <g transform="translate(144, 0)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="32s" repeatCount="indefinite"/>
+          <rect x="-46" y="-13" width="92" height="26" rx="13" fill="#0d0e11" stroke="#3a3d44" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#c8ccd0">POSTGRES</text>
+        </g>
+      </g>
+      <!-- Bottom -->
+      <g transform="translate(0, 144)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="32s" repeatCount="indefinite"/>
+          <rect x="-42" y="-13" width="84" height="26" rx="13" fill="#0d0e11" stroke="#3a3d44" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#c8ccd0">MONGODB</text>
+        </g>
+      </g>
+      <!-- Left -->
+      <g transform="translate(-144, 0)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="32s" repeatCount="indefinite"/>
+          <rect x="-38" y="-13" width="76" height="26" rx="13" fill="#0d0e11" stroke="#3a3d44" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#c8ccd0">PYTHON</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Middle Orbit (4 items, CCW 24s) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="24s" repeatCount="indefinite"/>
+      <g transform="translate(76, -76)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/>
+          <rect x="-36" y="-13" width="72" height="26" rx="13" fill="#101216" stroke="#e8c99b" stroke-opacity="0.7" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#eaecef">REACT</text>
+        </g>
+      </g>
+      <g transform="translate(76, 76)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/>
+          <rect x="-40" y="-13" width="80" height="26" rx="13" fill="#101216" stroke="#e8c99b" stroke-opacity="0.7" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#eaecef">NEXT.JS</text>
+        </g>
+      </g>
+      <g transform="translate(-76, 76)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/>
+          <rect x="-42" y="-13" width="84" height="26" rx="13" fill="#101216" stroke="#e8c99b" stroke-opacity="0.7" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#eaecef">NODE.JS</text>
+        </g>
+      </g>
+      <g transform="translate(-76, -76)">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/>
+          <rect x="-50" y="-13" width="100" height="26" rx="13" fill="#101216" stroke="#e8c99b" stroke-opacity="0.7" stroke-width="1"/>
+          <text y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#f5dfb8">SPRING BOOT</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Inner Orbit sparks (CW 14s) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/>
+      <circle cx="0" cy="-68" r="3" fill="#f5dfb8"/>
+      <circle cx="0" cy="68" r="2.2" fill="#9aa0a6"/>
+    </g>
+
+    <!-- Center Core Emblem -->
+    <circle r="36" fill="#090a0c" stroke="url(#coreRing)" stroke-width="1.6"/>
+    <circle r="29" fill="none" stroke="#24262a" stroke-width="1"/>
+    <text y="7" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2" fill="#eaecef">PD</text>
+  </g>
+</svg>

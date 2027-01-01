@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290" width="420" height="290">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#101114"/>
+      <stop offset="55%" stop-color="#090a0c"/>
+      <stop offset="100%" stop-color="#050506"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="82%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="420" height="290" rx="8" fill="url(#bg)" stroke="#24262a" stroke-width="1"/>
+  <rect width="420" height="290" rx="8" fill="url(#glow)"/>
+  <rect x="0" y="0" width="420" height="1.5" fill="url(#spark)"/>
+
+  <!-- Window chrome -->
+  <rect x="1" y="1" width="418" height="32" rx="8" fill="#121317"/>
+  <rect x="1" y="24" width="418" height="9" fill="#121317"/>
+  <line x1="0" y1="33" x2="420" y2="33" stroke="#24262a" stroke-width="1"/>
+  <circle cx="18" cy="17" r="4" fill="#3a3d44"/>
+  <circle cx="32" cy="17" r="4" fill="#5d6169"/>
+  <circle cx="46" cy="17" r="4" fill="#e8c99b"/>
+  <text x="210" y="21" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" letter-spacing="1.4" fill="#6b7078">panvish@bengaluru ~</text>
+
+  <!-- Animated terminal lines -->
+  <g font-family="'SFMono-Regular', Consolas, monospace" font-size="11.5">
+    <text x="22" y="64" fill="#e8c99b">$ <tspan fill="#eaecef">whoami</tspan></text>
+    <text x="22" y="84" fill="#a1a6ad">Panvish Dowripilli · Full-Stack Engineer</text>
+
+    <text x="22" y="114" fill="#e8c99b">$ <tspan fill="#eaecef">cat</tspan> <tspan fill="#c8ccd0">role.json</tspan></text>
+    <text x="22" y="134" fill="#6b7078">{</text>
+    <text x="38" y="152" fill="#a1a6ad">"company": <tspan fill="#eaecef">"eMudhra"</tspan>,</text>
+    <text x="38" y="170" fill="#a1a6ad">"products": <tspan fill="#e8c99b">["emCA", "SecurePass"]</tspan>,</text>
+    <text x="38" y="188" fill="#a1a6ad">"side": <tspan fill="#eaecef">"stealth startup idea"</tspan></text>
+    <text x="22" y="206" fill="#6b7078">}</text>
+
+    <text x="22" y="236" fill="#e8c99b">$ <tspan fill="#eaecef">status</tspan></text>
+    <circle cx="28" cy="252" r="3.5" fill="#e8c99b">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="39" y="256" fill="#c8ccd0">Shipping clean code &amp; coffee</text>
+    <rect x="242" y="245" width="7" height="13" fill="#e8c99b">
+      <animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>
