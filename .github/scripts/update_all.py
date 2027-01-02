@@ -145,11 +145,17 @@ def fetch_wakapi():
         raw = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
         d = raw.get("data") or raw
         langs = (d.get("languages") or [])[:6]
+        editors = d.get("editors") or []
+        oss = d.get("operating_systems") or []
+        projects = d.get("projects") or []
         return {
             "total_text": d.get("human_readable_total_including_other_language")
             or d.get("human_readable_total")
             or "0 mins",
             "daily_avg": d.get("human_readable_daily_average") or "0 mins",
+            "top_editor": editors[0].get("name", "—") if editors else "—",
+            "top_os": oss[0].get("name", "—") if oss else "—",
+            "top_project": projects[0].get("name", "—") if projects else "—",
             "languages": [
                 {
                     "name": l.get("name", "Other"),
@@ -193,7 +199,7 @@ def write_coding_time_card(wk):
             f'<text x="752" y="{y}" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#e8c99b">{pct:.1f}%</text>'
         )
 
-    H = 98 + len(langs) * 28 + 20
+    H = max(238, 98 + len(langs) * 28 + 20)
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 973 {H}" width="973" height="{H}">
   <defs>
     <linearGradient id="wkBg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -225,11 +231,18 @@ def write_coding_time_card(wk):
 
   {"".join(rows)}
 
-  <!-- Right summary badge -->
-  <g transform="translate(782, 76)">
-    <rect width="163" height="{max(64, len(langs) * 28 - 10)}" rx="6" fill="#0f1013" stroke="#e8c99b" stroke-opacity="0.4" stroke-width="1"/>
-    <text x="81.5" y="28" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" letter-spacing="1.5" fill="#6b7078">EDITOR TIME</text>
-    <text x="81.5" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#eaecef">{wk["total_text"]}</text>
+  <!-- Right summary panel: Time, Top Project, Editor, OS -->
+  <g transform="translate(778, 62)">
+    <rect width="167" height="{H - 84}" rx="6" fill="#0f1013" stroke="#e8c99b" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="14" y="22" font-family="Consolas, monospace" font-size="9" letter-spacing="1.4" fill="#6b7078">EDITOR TIME (7D)</text>
+    <text x="14" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8c99b">{wk["total_text"]}</text>
+    <line x1="14" y1="54" x2="153" y2="54" stroke="#24262a" stroke-width="1"/>
+    <text x="14" y="72" font-family="Consolas, monospace" font-size="9" letter-spacing="1.2" fill="#6b7078">TOP PROJECT</text>
+    <text x="14" y="88" font-family="Consolas, monospace" font-size="11" fill="#eaecef">{str(wk["top_project"])[:18]}</text>
+    <text x="14" y="110" font-family="Consolas, monospace" font-size="9" letter-spacing="1.2" fill="#6b7078">EDITOR</text>
+    <text x="14" y="126" font-family="Consolas, monospace" font-size="11" fill="#eaecef">{str(wk["top_editor"])[:18]}</text>
+    <text x="14" y="148" font-family="Consolas, monospace" font-size="9" letter-spacing="1.2" fill="#6b7078">OS</text>
+    <text x="14" y="164" font-family="Consolas, monospace" font-size="11" fill="#c8ccd0">{str(wk["top_os"])[:18]}</text>
   </g>
 </svg>'''
     os.makedirs("assets", exist_ok=True)
