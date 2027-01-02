@@ -12,6 +12,7 @@ LC_USER = os.environ.get("LC_USER", "panvish")
 CF_USER = os.environ.get("CF_USER", "Panvish")
 WAKAPI_API_KEY = os.environ.get("WAKAPI_API_KEY", "").strip()
 WAKAPI_URL = os.environ.get("WAKAPI_URL", "https://wakapi.dev/api").rstrip("/")
+WAKAPI_USER = os.environ.get("WAKAPI_USER", "Panvish").strip() or "Panvish"
 GH_TOKEN = os.environ["GH_TOKEN"]
 TODAY = datetime.date.today().isoformat()
 
@@ -140,8 +141,9 @@ def fetch_wakapi():
     headers = {"Authorization": f"Basic {token}", "User-Agent": "github-actions-profile-updater"}
 
     urls = [
-        f"{WAKAPI_URL}/compat/wakatime/v1/users/current/stats/last_7_days",
-        f"{WAKAPI_URL}/compat/wakatime/v1/users/current/summaries?range=last_7_days",
+        f"{WAKAPI_URL}/compat/wakatime/v1/users/{WAKAPI_USER}/stats/last_7_days",
+        f"{WAKAPI_URL}/compat/wakatime/v1/users/{WAKAPI_USER}/summaries?range=last_7_days",
+        f"{WAKAPI_URL}/compat/wakatime/v1/users/current/summaries?range=last_7_days&api_key={WAKAPI_API_KEY}",
     ]
     for url in urls:
         try:
@@ -196,9 +198,11 @@ def fetch_wakapi():
             }
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", errors="ignore")[:200]
-            print(f"Warning: Wakapi {url} returned HTTP {exc.code}: {body}")
+            safe_url = url.split("?api_key=")[0].replace(f"api_key={WAKAPI_API_KEY}", "api_key=***")
+            print(f"Warning: Wakapi {safe_url} returned HTTP {exc.code}: {body}")
         except Exception as exc:
-            print(f"Warning: Wakapi {url} skipped ({exc}).")
+            safe_url = url.split("?api_key=")[0].replace(f"api_key={WAKAPI_API_KEY}", "api_key=***")
+            print(f"Warning: Wakapi {safe_url} skipped ({exc}).")
 
     # Fallback placeholder so README never shows a broken image on a brand-new account
     return {
