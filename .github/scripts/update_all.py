@@ -10,6 +10,8 @@ from collections import Counter
 USERNAME = os.environ.get("GH_USER", "DPanvish")
 LC_USER = os.environ.get("LC_USER", "panvish")
 CF_USER = os.environ.get("CF_USER", "Panvish")
+WAKAPI_API_KEY = os.environ.get("WAKAPI_API_KEY", "").strip()
+WAKAPI_URL = os.environ.get("WAKAPI_URL", "https://wakapi.dev/api").rstrip("/")
 GH_TOKEN = os.environ["GH_TOKEN"]
 TODAY = datetime.date.today().isoformat()
 
@@ -126,6 +128,114 @@ def fetch_codechef():
     except Exception as exc:
         print(f"Warning: CodeChef fetch skipped ({exc}); using fallback snapshot.")
         return {"rating": 1553, "maxRating": 1630, "stars": "2★"}
+
+
+def fetch_wakapi():
+    """Fetch last 7 days coding stats from Wakapi (WakaTime-compatible API)."""
+    if not WAKAPI_API_KEY:
+        return None
+    import base64
+    try:
+        token = base64.b64encode(f"{WAKAPI_API_KEY}:".encode()).decode()
+        url = f"{WAKAPI_URL}/v1/users/current/stats/last_7_days"
+        req = urllib.request.Request(
+            url,
+            headers={"Authorization": f"Basic {token}", "User-Agent": "github-actions-profile-updater"},
+        )
+        raw = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
+        d = raw.get("data") or raw
+        langs = (d.get("languages") or [])[:6]
+        return {
+            "total_text": d.get("human_readable_total_including_other_language")
+            or d.get("human_readable_total")
+            or "0 mins",
+            "daily_avg": d.get("human_readable_daily_average") or "0 mins",
+            "languages": [
+                {
+                    "name": l.get("name", "Other"),
+                    "text": l.get("text", "0 mins"),
+                    "percent": float(l.get("percent", 0)),
+                }
+                for l in langs
+            ],
+        }
+    except Exception as exc:
+        print(f"Warning: Wakapi fetch skipped ({exc}).")
+        return None
+
+
+def write_coding_time_card(wk):
+    if not wk:
+        return
+    BAR_COLORS = ["#f0d5a4", "#eaecef", "#c8ccd0", "#9aa0a6", "#6d727a", "#4a4e55"]
+    rows = []
+    langs = wk["languages"] or [{"name": "No data yet", "text": "0 mins", "percent": 0.0}]
+    for i, l in enumerate(langs):
+        pct = min(100.0, max(0.0, l["percent"]))
+        w_px = max(12 if pct > 0 else 0, round((pct / 100.0) * 520))
+        y = 92 + i * 28
+        color = BAR_COLORS[i % len(BAR_COLORS)]
+        dur = f"{2.6 + i * 0.4:.2f}s"
+        name = l["name"].upper()[:18]
+        shimmer = (
+            f'<rect x="210" y="{y - 9}" width="28" height="7" rx="3.5" fill="#ffffff" opacity="0.5">'
+            f'<animate attributeName="x" values="210;{210 + max(0, w_px - 28)};210" dur="{dur}" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0.15;0.75;0.15" dur="{dur}" repeatCount="indefinite"/>'
+            f'</rect>'
+            if w_px >= 30 else ""
+        )
+        rows.append(
+            f'<text x="28" y="{y}" font-family="Consolas, monospace" font-size="11.5" fill="#eaecef">{name}</text>'
+            f'<text x="196" y="{y}" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" fill="#a1a6ad">{l["text"]}</text>'
+            f'<rect x="210" y="{y - 9}" width="520" height="7" rx="3.5" fill="#181a1e"/>'
+            f'<rect x="210" y="{y - 9}" width="{w_px}" height="7" rx="3.5" fill="{color}"/>'
+            f'{shimmer}'
+            f'<text x="752" y="{y}" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#e8c99b">{pct:.1f}%</text>'
+        )
+
+    H = 98 + len(langs) * 28 + 20
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 973 {H}" width="973" height="{H}">
+  <defs>
+    <linearGradient id="wkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1013"/><stop offset="55%" stop-color="#090a0c"/><stop offset="100%" stop-color="#050506"/>
+    </linearGradient>
+    <linearGradient id="wkSpark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8c99b" stop-opacity="0"/><stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.9"/><stop offset="100%" stop-color="#e8c99b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wkSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="50%" stop-color="#f5dfb8" stop-opacity="0.08"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="wkClip"><rect width="973" height="{H}" rx="8"/></clipPath>
+  </defs>
+  <g clip-path="url(#wkClip)">
+    <rect width="973" height="{H}" fill="url(#wkBg)"/>
+    <rect x="-260" y="0" width="240" height="{H}" fill="url(#wkSweep)" transform="skewX(-22)">
+      <animate attributeName="x" from="-260" to="1180" dur="6.2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="973" height="1.5" fill="url(#wkSpark)"/>
+    <rect x="0" y="{H - 1.5:.1f}" width="973" height="1.5" fill="url(#wkSpark)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="972" height="{H - 1}" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>
+  <text x="28" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="2.8" fill="#eaecef">WEEKLY CODING TIME</text>
+  <circle cx="940" cy="27" r="3.5" fill="#e8c99b"><animate attributeName="opacity" values="1;0.2;1" dur="1.9s" repeatCount="indefinite"/></circle>
+  <text x="928" y="31" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" letter-spacing="1.5" fill="#6b7078">WAKAPI · LAST 7 DAYS · {TODAY}</text>
+  <line x1="28" y1="45" x2="945" y2="45" stroke="#24262a" stroke-width="1"/>
+
+  <text x="28" y="68" font-family="Consolas, monospace" font-size="10.5" fill="#6b7078">TOTAL: <tspan fill="#e8c99b" font-weight="700">{wk["total_text"]}</tspan>  ·  DAILY AVG: <tspan fill="#eaecef">{wk["daily_avg"]}</tspan></text>
+
+  {"".join(rows)}
+
+  <!-- Right summary badge -->
+  <g transform="translate(782, 76)">
+    <rect width="163" height="{max(64, len(langs) * 28 - 10)}" rx="6" fill="#0f1013" stroke="#e8c99b" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="81.5" y="28" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" letter-spacing="1.5" fill="#6b7078">EDITOR TIME</text>
+    <text x="81.5" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#eaecef">{wk["total_text"]}</text>
+  </g>
+</svg>'''
+    os.makedirs("assets", exist_ok=True)
+    with open("assets/coding-time.svg", "w", encoding="utf-8") as f:
+        f.write(svg)
+    print("Wrote animated assets/coding-time.svg")
 
 
 def update_hero_and_readme(total, lc, cf, cc):
@@ -633,11 +743,13 @@ def main():
     lc = fetch_leetcode()
     cf = fetch_codeforces()
     cc = fetch_codechef()
+    wk = fetch_wakapi()
 
     write_heatmap(weeks, total)
     write_github_stats(repos_total, total, active_days, len(all_days), longest, peak, since, top_langs)
     write_cp_card(lc, cf, cc)
     write_receipt(total, active_days, len(all_days), longest, peak, repos_total, lc, top_lang)
+    write_coding_time_card(wk)
     write_streak_card(total, current_streak, longest, longest_range, since)
     wrap_external_svg(
         f"https://github-readme-activity-graph.vercel.app/graph?username={USERNAME}&bg_color=0c0d0f&color=eaecef&line=c8ccd0&point=f5dfb8&area=true&area_color=e8c99b&hide_border=true",
