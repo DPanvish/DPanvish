@@ -141,9 +141,8 @@ def fetch_wakapi():
     headers = {"Authorization": f"Basic {token}", "User-Agent": "github-actions-profile-updater"}
 
     urls = [
-        f"{WAKAPI_URL}/compat/wakatime/v1/users/{WAKAPI_USER}/stats/last_7_days",
         f"{WAKAPI_URL}/compat/wakatime/v1/users/{WAKAPI_USER}/summaries?range=last_7_days",
-        f"{WAKAPI_URL}/compat/wakatime/v1/users/current/summaries?range=last_7_days&api_key={WAKAPI_API_KEY}",
+        f"{WAKAPI_URL}/compat/wakatime/v1/users/{WAKAPI_USER}/summaries?range=last_7_days&api_key={WAKAPI_API_KEY}",
     ]
     for url in urls:
         try:
@@ -152,7 +151,7 @@ def fetch_wakapi():
             d = raw.get("data") or raw
             # Handle list-shaped summaries response
             if isinstance(d, list):
-                langs_map = {}
+                langs_map, proj_map, ed_map, os_map = {}, {}, {}, {}
                 total_sec = 0.0
                 for day in d:
                     for l in day.get("languages") or []:
@@ -160,16 +159,31 @@ def fetch_wakapi():
                         s = float(l.get("total_seconds", 0))
                         langs_map[n] = langs_map.get(n, 0.0) + s
                         total_sec += s
+                    for p in day.get("projects") or []:
+                        pn = p.get("name")
+                        if pn:
+                            proj_map[pn] = proj_map.get(pn, 0.0) + float(p.get("total_seconds", 0))
+                    for e in day.get("editors") or []:
+                        en = e.get("name")
+                        if en:
+                            ed_map[en] = ed_map.get(en, 0.0) + float(e.get("total_seconds", 0))
+                    for o in day.get("operating_systems") or []:
+                        on = o.get("name")
+                        if on:
+                            os_map[on] = os_map.get(on, 0.0) + float(o.get("total_seconds", 0))
                 sorted_l = sorted(langs_map.items(), key=lambda kv: -kv[1])[:6]
+                top_proj = max(proj_map.items(), key=lambda kv: kv[1])[0] if proj_map else "—"
+                top_ed = max(ed_map.items(), key=lambda kv: kv[1])[0] if ed_map else "—"
+                top_os = max(os_map.items(), key=lambda kv: kv[1])[0] if os_map else "—"
                 def fmt(sec):
                     h, m = int(sec // 3600), int((sec % 3600) // 60)
                     return f"{h} hrs {m} mins" if h else f"{m} mins"
                 return {
                     "total_text": fmt(total_sec),
                     "daily_avg": fmt(total_sec / max(1, len(d))),
-                    "top_editor": "—",
-                    "top_os": "—",
-                    "top_project": "—",
+                    "top_editor": top_ed,
+                    "top_os": top_os,
+                    "top_project": top_proj,
                     "languages": [
                         {"name": n, "text": fmt(s), "percent": (s / total_sec * 100) if total_sec else 0.0}
                         for n, s in sorted_l
@@ -244,7 +258,7 @@ def write_coding_time_card(wk):
             f'<text x="752" y="{y}" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#e8c99b">{pct:.1f}%</text>'
         )
 
-    H = max(238, 98 + len(langs) * 28 + 20)
+    H = max(268, 98 + len(langs) * 28 + 26)
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 973 {H}" width="973" height="{H}">
   <defs>
     <linearGradient id="wkBg" x1="0%" y1="0%" x2="100%" y2="100%">
