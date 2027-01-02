@@ -137,7 +137,7 @@ def fetch_wakapi():
     import base64
     try:
         token = base64.b64encode(f"{WAKAPI_API_KEY}:".encode()).decode()
-        url = f"{WAKAPI_URL}/v1/users/current/stats/last_7_days"
+        url = f"{WAKAPI_URL}/compat/wakatime/v1/users/current/stats/last_7_days"
         req = urllib.request.Request(
             url,
             headers={"Authorization": f"Basic {token}", "User-Agent": "github-actions-profile-updater"},
