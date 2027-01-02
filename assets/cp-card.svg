@@ -28,7 +28,7 @@
   <rect x="0.5" y="0.5" width="972" height="211" rx="8" fill="none" stroke="#24262a" stroke-width="1"/>
   <text x="28" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="2.8" fill="#eaecef">COMPETITIVE PROGRAMMING</text>
   <circle cx="940" cy="27" r="3.5" fill="#e8c99b"><animate attributeName="opacity" values="1;0.2;1" dur="1.9s" repeatCount="indefinite"/></circle>
-  <text x="928" y="31" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" letter-spacing="1.6" fill="#6b7078">@PANVISH · SYNCED 2027-01-01</text>
+  <text x="928" y="31" text-anchor="end" font-family="Consolas, monospace" font-size="10.5" letter-spacing="1.6" fill="#6b7078">@PANVISH · SYNCED 2027-01-02</text>
   <line x1="28" y1="44" x2="945" y2="44" stroke="#24262a" stroke-width="1"/>
   <g transform="translate(115, 128)">
     <circle cx="0" cy="0" r="52" fill="none" stroke="#1b1d21" stroke-width="8"/>
