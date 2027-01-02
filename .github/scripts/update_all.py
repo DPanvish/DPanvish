@@ -131,43 +131,84 @@ def fetch_codechef():
 
 
 def fetch_wakapi():
-    """Fetch last 7 days coding stats from Wakapi (WakaTime-compatible API)."""
+    """Fetch last 7 days coding stats from Wakapi (tries stats then summaries endpoint)."""
     if not WAKAPI_API_KEY:
         return None
     import base64
-    try:
-        token = base64.b64encode(f"{WAKAPI_API_KEY}:".encode()).decode()
-        url = f"{WAKAPI_URL}/compat/wakatime/v1/users/current/stats/last_7_days"
-        req = urllib.request.Request(
-            url,
-            headers={"Authorization": f"Basic {token}", "User-Agent": "github-actions-profile-updater"},
-        )
-        raw = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
-        d = raw.get("data") or raw
-        langs = (d.get("languages") or [])[:6]
-        editors = d.get("editors") or []
-        oss = d.get("operating_systems") or []
-        projects = d.get("projects") or []
-        return {
-            "total_text": d.get("human_readable_total_including_other_language")
-            or d.get("human_readable_total")
-            or "0 mins",
-            "daily_avg": d.get("human_readable_daily_average") or "0 mins",
-            "top_editor": editors[0].get("name", "—") if editors else "—",
-            "top_os": oss[0].get("name", "—") if oss else "—",
-            "top_project": projects[0].get("name", "—") if projects else "—",
-            "languages": [
-                {
-                    "name": l.get("name", "Other"),
-                    "text": l.get("text", "0 mins"),
-                    "percent": float(l.get("percent", 0)),
+    import urllib.error
+    token = base64.b64encode(f"{WAKAPI_API_KEY}:".encode()).decode()
+    headers = {"Authorization": f"Basic {token}", "User-Agent": "github-actions-profile-updater"}
+
+    urls = [
+        f"{WAKAPI_URL}/compat/wakatime/v1/users/current/stats/last_7_days",
+        f"{WAKAPI_URL}/compat/wakatime/v1/users/current/summaries?range=last_7_days",
+    ]
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            raw = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
+            d = raw.get("data") or raw
+            # Handle list-shaped summaries response
+            if isinstance(d, list):
+                langs_map = {}
+                total_sec = 0.0
+                for day in d:
+                    for l in day.get("languages") or []:
+                        n = l.get("name", "Other")
+                        s = float(l.get("total_seconds", 0))
+                        langs_map[n] = langs_map.get(n, 0.0) + s
+                        total_sec += s
+                sorted_l = sorted(langs_map.items(), key=lambda kv: -kv[1])[:6]
+                def fmt(sec):
+                    h, m = int(sec // 3600), int((sec % 3600) // 60)
+                    return f"{h} hrs {m} mins" if h else f"{m} mins"
+                return {
+                    "total_text": fmt(total_sec),
+                    "daily_avg": fmt(total_sec / max(1, len(d))),
+                    "top_editor": "—",
+                    "top_os": "—",
+                    "top_project": "—",
+                    "languages": [
+                        {"name": n, "text": fmt(s), "percent": (s / total_sec * 100) if total_sec else 0.0}
+                        for n, s in sorted_l
+                    ],
                 }
-                for l in langs
-            ],
-        }
-    except Exception as exc:
-        print(f"Warning: Wakapi fetch skipped ({exc}).")
-        return None
+            langs = (d.get("languages") or [])[:6]
+            editors = d.get("editors") or []
+            oss = d.get("operating_systems") or []
+            projects = d.get("projects") or []
+            return {
+                "total_text": d.get("human_readable_total_including_other_language")
+                or d.get("human_readable_total")
+                or "0 mins",
+                "daily_avg": d.get("human_readable_daily_average") or "0 mins",
+                "top_editor": editors[0].get("name", "—") if editors else "—",
+                "top_os": oss[0].get("name", "—") if oss else "—",
+                "top_project": projects[0].get("name", "—") if projects else "—",
+                "languages": [
+                    {
+                        "name": l.get("name", "Other"),
+                        "text": l.get("text", "0 mins"),
+                        "percent": float(l.get("percent", 0)),
+                    }
+                    for l in langs
+                ],
+            }
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="ignore")[:200]
+            print(f"Warning: Wakapi {url} returned HTTP {exc.code}: {body}")
+        except Exception as exc:
+            print(f"Warning: Wakapi {url} skipped ({exc}).")
+
+    # Fallback placeholder so README never shows a broken image on a brand-new account
+    return {
+        "total_text": "0 mins",
+        "daily_avg": "0 mins",
+        "top_editor": "VS Code",
+        "top_os": "Windows",
+        "top_project": "Syncing...",
+        "languages": [{"name": "Awaiting heartbeats", "text": "0 mins", "percent": 0.0}],
+    }
 
 
 def write_coding_time_card(wk):
