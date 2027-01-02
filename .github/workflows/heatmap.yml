@@ -28,6 +28,7 @@ jobs:
           CF_USER: Panvish
           WAKAPI_API_KEY: ${{ secrets.WAKAPI_API_KEY }}
           WAKAPI_URL: https://wakapi.dev/api
+          WAKAPI_USER: Panvish
         run: python3 .github/scripts/update_all.py
 
       - name: Commit updated SVGs
